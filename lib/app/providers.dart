@@ -38,3 +38,5 @@ class ThemeModeNotifier extends AsyncNotifier<ThemeMode> {
 }
 
 final themeModeProvider = AsyncNotifierProvider<ThemeModeNotifier, ThemeMode>(ThemeModeNotifier.new);
+
+final prayerEventsProvider = StreamProvider((ref) => ref.watch(prayerEventRepositoryProvider).watchAll());
