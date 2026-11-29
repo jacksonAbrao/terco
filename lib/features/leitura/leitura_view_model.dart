@@ -84,7 +84,7 @@ class LeituraViewModel extends AsyncNotifier<LeituraState> {
     }
 
     final audio = ref.read(prayerAudioServiceProvider);
-    _positionSub = audio.positionMs.listen(_onPosition);
+    _positionSub = audio.positionMs.listen(_onPosition, onError: (Object _) {});
     ref.onDispose(() {
       _playing = false;
       _positionSub?.cancel();
@@ -165,6 +165,16 @@ class LeituraViewModel extends AsyncNotifier<LeituraState> {
       highlighted: -1,
       audioAvailable: s.audioAvailable && timings != null,
     ));
+  }
+
+  /// Avanço pedido pela pessoa: interrompe a voz do passo atual antes de avançar,
+  /// para que o laço de [tocar] não conclua o passo seguinte por conta própria.
+  Future<void> avancarManual() async {
+    if (_playing) {
+      _playing = false;
+      await ref.read(prayerAudioServiceProvider).pause();
+    }
+    await avancar();
   }
 
   /// Reproduz a voz e avança sozinho; para ao pausar, ao terminar ou se o áudio falhar.

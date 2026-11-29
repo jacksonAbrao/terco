@@ -106,7 +106,7 @@ class _Reading extends StatelessWidget {
                 ),
               if (state.audioAvailable) const SizedBox(width: 12),
               Expanded(
-                child: FilledButton(onPressed: vm.avancar, child: const Text('Rezei · avançar')),
+                child: FilledButton(onPressed: vm.avancarManual, child: const Text('Rezei · avançar')),
               ),
             ],
           ),

@@ -24,6 +24,9 @@ class FakeAudio implements PrayerAudioService {
   int plays = 0;
   final positions = StreamController<int>.broadcast();
 
+  /// Se definido, play() fica pendente até este completer (simula a voz tocando).
+  Completer<void>? gate;
+
   @override
   Future<List<WordTiming>> timingsFor(PrayerKind kind) async {
     if (!timingsOk) throw const AudioUnavailable('sem tempos');
@@ -39,10 +42,14 @@ class FakeAudio implements PrayerAudioService {
       throw const AudioUnavailable('sem áudio');
     }
     plays++;
+    await gate?.future;
   }
 
   @override
-  Future<void> pause() async {}
+  Future<void> pause() async {
+    final g = gate;
+    if (g != null && !g.isCompleted) g.complete(); // play() de verdade termina ao pausar
+  }
 
   @override
   Future<void> dispose() async {}
@@ -163,5 +170,30 @@ void main() {
     expect(c.read(leituraViewModelProvider).value!.finished, isTrue);
     expect(await SessionRepository(db).load(today: today), isNull);
     expect(await c.read(prayerEventRepositoryProvider).watchAll().first, hasLength(5));
+  });
+
+  test('avanço manual durante a voz não pula uma oração', () async {
+    final audio = FakeAudio()..gate = Completer<void>();
+    final c = make(audio);
+    await c.read(leituraViewModelProvider.future);
+    final vm = c.read(leituraViewModelProvider.notifier);
+
+    final playing = vm.tocar(); // voz do passo 0 em andamento
+    await Future<void>.delayed(Duration.zero);
+    await vm.avancarManual();
+    await playing;
+
+    final s = c.read(leituraViewModelProvider).value!;
+    expect(s.stepIndex, 1, reason: 'só o avanço manual conta');
+    expect(s.playing, isFalse);
+  });
+
+  test('erro no stream de posição não derruba a leitura', () async {
+    final audio = FakeAudio();
+    final c = make(audio);
+    await c.read(leituraViewModelProvider.future);
+    audio.positions.addError(StateError('player falhou'));
+    await Future<void>.delayed(Duration.zero);
+    expect(c.read(leituraViewModelProvider).hasValue, isTrue);
   });
 }
