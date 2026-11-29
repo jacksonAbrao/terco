@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/db/app_database.dart';
 import '../data/prayer_audio_service.dart';
+import '../data/reminder_service.dart';
 import '../data/prayer_event_repository.dart';
 import '../data/session_repository.dart';
 import '../data/settings_repository.dart';
@@ -40,3 +41,5 @@ class ThemeModeNotifier extends AsyncNotifier<ThemeMode> {
 final themeModeProvider = AsyncNotifierProvider<ThemeModeNotifier, ThemeMode>(ThemeModeNotifier.new);
 
 final prayerEventsProvider = StreamProvider((ref) => ref.watch(prayerEventRepositoryProvider).watchAll());
+
+final reminderServiceProvider = Provider<ReminderService>((ref) => LocalReminderService());
