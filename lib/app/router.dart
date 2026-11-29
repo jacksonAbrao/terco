@@ -1,0 +1,47 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
+
+Widget _placeholder(String title) => Scaffold(body: Center(child: Text(title)));
+
+final router = GoRouter(
+  initialLocation: '/terco',
+  routes: [
+    ShellRoute(
+      builder: (context, state, child) => _Shell(location: state.uri.path, child: child),
+      routes: [
+        GoRoute(path: '/terco', builder: (_, _) => _placeholder('Terço')),
+        GoRoute(path: '/ofensiva', builder: (_, _) => _placeholder('Ofensiva')),
+        GoRoute(path: '/perfil', builder: (_, _) => _placeholder('Perfil')),
+      ],
+    ),
+    GoRoute(path: '/leitura', builder: (_, _) => _placeholder('Leitura')),
+  ],
+);
+
+const _tabs = [
+  ('/terco', Icons.circle_outlined, 'Terço'),
+  ('/ofensiva', Icons.local_fire_department_outlined, 'Ofensiva'),
+  ('/perfil', Icons.person_outline, 'Perfil'),
+];
+
+class _Shell extends StatelessWidget {
+  const _Shell({required this.location, required this.child});
+
+  final String location;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final index = _tabs.indexWhere((t) => location.startsWith(t.$1)).clamp(0, _tabs.length - 1);
+    return Scaffold(
+      body: child,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: index,
+        onDestinationSelected: (i) => context.go(_tabs[i].$1),
+        destinations: [
+          for (final t in _tabs) NavigationDestination(icon: Icon(t.$2), label: t.$3),
+        ],
+      ),
+    );
+  }
+}

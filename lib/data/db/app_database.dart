@@ -31,7 +31,16 @@ class PrayerSessions extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-@DriftDatabase(tables: [PrayerEvents, PrayerSessions])
+@DataClassName('AppSettingRecord')
+class AppSettings extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}
+
+@DriftDatabase(tables: [PrayerEvents, PrayerSessions, AppSettings])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
 

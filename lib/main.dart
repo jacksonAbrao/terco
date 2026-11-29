@@ -1,16 +1,32 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-void main() {
-  runApp(const MainApp());
+import 'app/providers.dart';
+import 'app/router.dart';
+import 'app/theme.dart';
+import 'data/db/app_database.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final db = await AppDatabase.open();
+  runApp(ProviderScope(
+    overrides: [appDatabaseProvider.overrideWithValue(db)],
+    child: const TercoApp(),
+  ));
 }
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+class TercoApp extends ConsumerWidget {
+  const TercoApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(themeModeProvider).value ?? ThemeMode.system;
+    return MaterialApp.router(
+      title: 'Terço',
+      theme: lightTheme(),
+      darkTheme: darkTheme(),
+      themeMode: mode,
+      routerConfig: router,
     );
   }
 }
