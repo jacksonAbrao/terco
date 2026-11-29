@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/leitura/leitura_view.dart';
+import '../features/ofensiva/ofensiva_view.dart';
 import '../features/terco/terco_view.dart';
 
 Widget _placeholder(String title) => Scaffold(body: Center(child: Text(title)));
@@ -13,7 +14,7 @@ final router = GoRouter(
       builder: (context, state, child) => _Shell(location: state.uri.path, child: child),
       routes: [
         GoRoute(path: '/terco', builder: (_, _) => const TercoView()),
-        GoRoute(path: '/ofensiva', builder: (_, _) => _placeholder('Ofensiva')),
+        GoRoute(path: '/ofensiva', builder: (_, _) => const OfensivaView()),
         GoRoute(path: '/perfil', builder: (_, _) => _placeholder('Perfil')),
       ],
     ),
