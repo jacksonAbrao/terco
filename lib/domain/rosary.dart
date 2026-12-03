@@ -51,3 +51,30 @@ RosaryProgress progressAt(int stepIndex) {
     stepsInDecade: done - (lastGloria + 1),
   );
 }
+
+/// Estado das 10 Ave-Marias da dezena do passo atual.
+class DecadeBeads {
+  const DecadeBeads({required this.done, required this.current});
+
+  /// Ave-Marias já rezadas na dezena (0–10).
+  final int done;
+
+  /// Índice 0–9 da Ave-Maria em andamento; null quando o passo atual não é uma Ave-Maria.
+  final int? current;
+}
+
+/// [stepIndex] = índice do passo atual. Null fora das dezenas (introdução e conclusão).
+DecadeBeads? decadeBeadsAt(int stepIndex) {
+  final steps = buildRosary();
+  if (stepIndex < 0 || stepIndex >= steps.length) return null;
+  final step = steps[stepIndex];
+  final decade = step.decade;
+  if (decade == null) return null;
+  var before = 0;
+  for (var i = 0; i < stepIndex; i++) {
+    if (steps[i].decade == decade && steps[i].kind == PrayerKind.aveMaria) {
+      before++;
+    }
+  }
+  return DecadeBeads(done: before, current: step.kind == PrayerKind.aveMaria ? before : null);
+}

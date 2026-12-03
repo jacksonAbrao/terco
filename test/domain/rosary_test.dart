@@ -37,4 +37,31 @@ void main() {
   test('progressAt no fim do terço = 5 dezenas', () {
     expect(progressAt(steps.length).decadesDone, 5);
   });
+
+  group('decadeBeadsAt', () {
+    int firstOf(int decade, PrayerKind k) => steps.indexWhere((s) => s.kind == k && s.decade == decade);
+
+    test('null na introdução e na conclusão', () {
+      expect(decadeBeadsAt(0), isNull);
+      expect(decadeBeadsAt(steps.length - 1), isNull);
+    });
+
+    test('3ª Ave-Maria da 1ª dezena: 2 rezadas e a atual é a de índice 2', () {
+      final b = decadeBeadsAt(firstOf(1, PrayerKind.aveMaria) + 2)!;
+      expect(b.done, 2);
+      expect(b.current, 2);
+    });
+
+    test('Pai-Nosso da dezena: nenhuma rezada, sem atual', () {
+      final b = decadeBeadsAt(firstOf(2, PrayerKind.paiNosso))!;
+      expect(b.done, 0);
+      expect(b.current, isNull);
+    });
+
+    test('Glória da dezena: 10 rezadas, sem atual', () {
+      final b = decadeBeadsAt(firstOf(5, PrayerKind.gloria))!;
+      expect(b.done, 10);
+      expect(b.current, isNull);
+    });
+  });
 }

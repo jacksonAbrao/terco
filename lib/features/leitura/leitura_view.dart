@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 import '../../domain/prayer_texts.dart';
+import '../../domain/rosary.dart';
 import 'leitura_view_model.dart';
 
 class LeituraView extends ConsumerWidget {
@@ -74,6 +75,10 @@ class _Reading extends StatelessWidget {
           if (state.decade != null)
             Text('${state.decade}ª dezena · ${state.mystery.titles[state.decade! - 1]}',
                 style: theme.textTheme.bodyMedium),
+          if (decadeBeadsAt(state.stepIndex) case final beads?) ...[
+            const SizedBox(height: 16),
+            _DecadeBeadsStrip(beads: beads, color: accent, pendingColor: theme.colorScheme.surfaceContainerHighest),
+          ],
           const SizedBox(height: 16),
           Expanded(
             child: SingleChildScrollView(
@@ -111,6 +116,59 @@ class _Reading extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// As 10 Ave-Marias da dezena: rezadas e atual na cor da dezena (a atual com anel de destaque),
+/// as demais em cor neutra.
+class _DecadeBeadsStrip extends StatelessWidget {
+  const _DecadeBeadsStrip({required this.beads, required this.color, required this.pendingColor});
+
+  final DecadeBeads beads;
+  final Color color;
+  final Color pendingColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: beads.current != null
+          ? 'Ave-Maria ${beads.current! + 1} de 10'
+          : '${beads.done} de 10 Ave-Marias rezadas',
+      child: ExcludeSemantics(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (var i = 0; i < 10; i++)
+              _Bead(
+                color: i < beads.done || i == beads.current ? color : pendingColor,
+                highlighted: i == beads.current,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Bead extends StatelessWidget {
+  const _Bead({required this.color, required this.highlighted});
+
+  final Color color;
+  final bool highlighted;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 250),
+      width: highlighted ? 30 : 22,
+      height: highlighted ? 30 : 22,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+        border: highlighted ? Border.all(color: Theme.of(context).colorScheme.onSurface, width: 3) : null,
+        boxShadow: highlighted ? [BoxShadow(color: color.withValues(alpha: 0.6), blurRadius: 10)] : null,
       ),
     );
   }
